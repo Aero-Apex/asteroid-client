@@ -1,0 +1,507 @@
+id = "asteroid_client"
+name = "Asteroid Client"
+version = "2.4.0"
+description = "Unofficial client mod for Horizon: combat, movement, render, world and HUD modules, a ClickGUI and pathing. Modelled on Meteor Client and Baritone, uses none of their code. Not endorsed by them or by Horizon."
+authors = ["asteroid"]
+api = "0.2"
+side = "client"
+capabilities = ["registries"]
+
+# Mixins and support modules are made for exactly one Horizon build: moving to a
+# newer one means changing these three lines and rebuilding (see MAC-NOTES.md).
+[native]
+game = "26.4.1"
+horizon = "ee172b7b26ebc080a62d0914363e5e3c4de68c84"
+mixins = "4b21053b491513f3991272cca1898e39889de06c"
+
+[[native.module]]
+id = "core"
+file = "crates/horizon-client/src/game.rs"
+name = "asteroid_core"
+source = "src/core.rs"
+
+[[native.module]]
+id = "corz-live"
+file = "crates/horizon-client/src/game.rs"
+name = "asteroid_corz_live"
+source = "src/corz_live.rs"
+
+[[native.module]]
+id = "corz"
+file = "crates/horizon-client/src/game.rs"
+name = "asteroid_corz"
+source = "src/corz.rs"
+
+[[native.module]]
+id = "logo"
+file = "crates/horizon-client/src/game.rs"
+name = "asteroid_logo"
+source = "src/logo.rs"
+
+[[native.module]]
+id = "corz_combat"
+file = "crates/horizon-client/src/game.rs"
+name = "asteroid_corz_combat"
+source = "src/corz_combat.rs"
+
+[[native.module]]
+id = "corz_particles"
+file = "crates/horizon-client/src/game.rs"
+name = "asteroid_corz_particles"
+source = "src/corz_particles.rs"
+
+[[native.module]]
+id = "corz_hud"
+file = "crates/horizon-client/src/game.rs"
+name = "asteroid_corz_hud"
+source = "src/corz_hud.rs"
+
+[[native.module]]
+id = "corz_identity"
+file = "crates/horizon-client/src/game.rs"
+name = "asteroid_corz_identity"
+source = "src/corz_identity.rs"
+
+[[native.module]]
+id = "corz_gui"
+file = "crates/horizon-client/src/game.rs"
+name = "asteroid_corz_gui"
+source = "src/corz_gui.rs"
+
+[[native.module]]
+id = "combat"
+file = "crates/horizon-client/src/game.rs"
+name = "asteroid_combat"
+source = "src/combat.rs"
+
+[[native.module]]
+id = "player"
+file = "crates/horizon-client/src/game.rs"
+name = "asteroid_player"
+source = "src/player.rs"
+
+[[native.module]]
+id = "movement"
+file = "crates/horizon-client/src/game.rs"
+name = "asteroid_movement"
+source = "src/movement.rs"
+
+[[native.module]]
+id = "extra"
+file = "crates/horizon-client/src/game.rs"
+name = "asteroid_extra"
+source = "src/extra.rs"
+
+[[native.module]]
+id = "render"
+file = "crates/horizon-client/src/game.rs"
+name = "asteroid_render"
+source = "src/render.rs"
+
+[[native.module]]
+id = "world"
+file = "crates/horizon-client/src/game.rs"
+name = "asteroid_world"
+source = "src/world.rs"
+
+[[native.module]]
+id = "misc"
+file = "crates/horizon-client/src/game.rs"
+name = "asteroid_misc"
+source = "src/misc.rs"
+
+[[native.module]]
+id = "baritone"
+file = "crates/horizon-client/src/game.rs"
+name = "asteroid_baritone"
+source = "src/baritone.rs"
+
+[[native.module]]
+id = "stream"
+file = "crates/horizon-client/src/game.rs"
+name = "asteroid_stream"
+source = "src/stream.rs"
+
+[[native.module]]
+id = "gui"
+file = "crates/horizon-client/src/game.rs"
+name = "asteroid_gui"
+source = "src/gui.rs"
+
+[[native.module]]
+id = "base"
+file = "crates/horizon-client/src/game.rs"
+name = "asteroid_base"
+source = "src/base.rs"
+
+[[native.module]]
+id = "pvp"
+file = "crates/horizon-client/src/game.rs"
+name = "asteroid_pvp"
+source = "src/pvp.rs"
+
+[[native.module]]
+id = "tab"
+file = "crates/horizon-client/src/game/network/remote/mod.rs"
+name = "asteroid_tab"
+source = "src/tab.rs"
+
+[[native.mixin]]
+id = "render-fog"
+kind = "HEAD"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_render_fog"
+helper = "src/hooks/render_fog.rs"
+bindings = [
+  { name = "fog", ty = "&mut mod_api::client::fog::FogData", value = "&mut *fog" },
+]
+
+[[native.mixin]]
+id = "camera-distance"
+kind = "HEAD"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_camera_distance"
+helper = "src/hooks/camera_distance.rs"
+bindings = [
+  { name = "distance", ty = "&mut f32", value = "&mut *distance" },
+]
+
+[[native.mixin]]
+id = "camera-pose"
+kind = "HEAD"
+target = "horizon_client::game::native_hooks::camera_pose::Game<'_>::native_camera_pose"
+helper = "src/hooks/camera_pose.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "&*self" },
+  { name = "position", ty = "&mut [f64; 3]", value = "&mut *position" },
+  { name = "yaw", ty = "&mut f32", value = "&mut *yaw" },
+  { name = "pitch", ty = "&mut f32", value = "&mut *pitch" },
+]
+
+[[native.mixin]]
+id = "drop-file"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::packs::Game<'_>::drop_pack_file"
+helper = "src/hooks/drop_file.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "path", ty = "&std::path::Path", value = "path" },
+]
+
+[[native.mixin]]
+id = "night-vision"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::sculk::Game<'_>::night_vision_intensity"
+helper = "src/hooks/night_vision.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+]
+
+[[native.mixin]]
+id = "entity-outline"
+kind = "HEAD"
+target = "horizon_client::game::native_hooks::entity_outline::Game<'_>::native_entity_outline"
+helper = "src/hooks/entity_outline.rs"
+bindings = [
+  { name = "entity_id", ty = "u32", value = "entity_id" },
+  { name = "kind", ty = "&str", value = "kind" },
+  { name = "outline", ty = "&mut Option<u32>", value = "&mut *outline" },
+]
+
+[[native.mixin]]
+id = "tick"
+kind = "HEAD"
+target = "horizon_client::game::remote::tick::Game<'_>::tick_remote_body"
+helper = "src/hooks/tick.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "frame"
+kind = "HEAD"
+target = "horizon_client::game::native_hooks::render_frame_pre::Game<'_>::native_render_frame_pre"
+helper = "src/hooks/frame.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "elapsed", ty = "std::time::Duration", value = "elapsed" },
+]
+
+[[native.mixin]]
+id = "command"
+kind = "HEAD"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_command"
+helper = "src/hooks/command.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "command", ty = "&str", value = "command" },
+  { name = "ran", ty = "&mut bool", value = "&mut *ran" },
+]
+
+[[native.mixin]]
+id = "chat"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::chat::Game<'_>::handle_chat_input"
+helper = "src/hooks/chat.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "message", ty = "&str", value = "message" },
+]
+
+[[native.mixin]]
+id = "reach"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::Game<'_>::reach"
+helper = "src/hooks/reach.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+]
+
+[[native.mixin]]
+id = "mob-hit"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::Game<'_>::mob_hit"
+helper = "src/hooks/mob_hit.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "self" },
+]
+
+[[native.mixin]]
+id = "send-state"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::remote::Game<'_>::remote_send_state"
+helper = "src/hooks/send_state.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "mining"
+kind = "HEAD"
+target = "horizon_client::game::remote::Game<'_>::remote_mining"
+helper = "src/hooks/mining.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "connect"
+kind = "HEAD"
+target = "horizon_client::game::remote::Game<'_>::connect_server"
+helper = "src/hooks/connect.rs"
+bindings = [
+  { name = "address", ty = "&str", value = "address" },
+  { name = "name", ty = "&str", value = "name" },
+]
+
+[[native.mixin]]
+id = "god-hit"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::creatures::Game<'_>::hurt_player_from"
+helper = "src/hooks/god_hit.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "&*self" },
+]
+
+[[native.mixin]]
+id = "god-world"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::creatures::Game<'_>::hurt_player_by"
+helper = "src/hooks/god_world.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "&*self" },
+]
+
+[[native.mixin]]
+id = "look"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::pointer_capture::Game<'_>::apply_mouse_look"
+helper = "src/hooks/look.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "late-hud"
+kind = "HEAD"
+target = "horizon_client::game::scoreboard::Game<'_>::draw_tab_list"
+helper = "src/hooks/late_hud.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "batch", ty = "&mut horizon_client::hud::HudBatch", value = "&mut *batch" },
+]
+
+[[native.mixin]]
+id = "own-name"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::names::Game<'_>::own_profile_name"
+helper = "src/hooks/own_name.rs"
+bindings = []
+
+[[native.mixin]]
+id = "typing"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::play_input::Game<'_>::dispatch_mapped_key"
+helper = "src/hooks/typing.rs"
+bindings = [
+  { name = "pressed", ty = "bool", value = "pressed" },
+]
+
+[[native.mixin]]
+id = "play-mouse"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::play_input::Game<'_>::play_mouse"
+helper = "src/hooks/play_mouse.rs"
+bindings = [
+  { name = "pressed", ty = "bool", value = "pressed" },
+  { name = "button", ty = "MouseButton", value = "button" },
+]
+
+[[native.mixin]]
+id = "totem"
+kind = "HEAD"
+target = "horizon_client::game::totem::Game<'_>::remote_totem"
+helper = "src/hooks/totem.rs"
+bindings = [
+  { name = "id", ty = "i32", value = "id" },
+]
+
+[[native.mixin]]
+id = "asteroid-bulk-tick"
+kind = "HEAD"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_level_tick_post"
+helper = "src/hooks/bulk_tick.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "level", ty = "LevelRef", value = "level" },
+]
+
+# The game skips `native_movement_input` unless a mod listens, so this changes the
+# keys it is about to return instead.
+[[native.mixin]]
+id = "movement-input"
+kind = "RETURN"
+target = "horizon_client::game::native_hooks::movement_input::Game<'_>::mod_movement_keys"
+helper = "src/hooks/movement_input.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "&*self" },
+  { name = "keys", ty = "horizon_client::sprint::Keys", value = "$value" },
+]
+
+[[native.mixin]]
+id = "client-chat"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::remote::chat_received::Game<'_>::chat_received"
+helper = "src/hooks/chat_received.rs"
+bindings = [
+  { name = "message", ty = "&horizon_client::text::Text", value = "&*line" },
+]
+
+[[native.mixin]]
+id = "hud"
+kind = "BEFORE_CALL"
+target = "horizon_client::game::extras::Game<'_>::draw_extras"
+selector = "self.native_render_gui_post"
+require = 1
+ordinal = 0
+helper = "src/hooks/hud.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "batch", ty = "&mut horizon_client::hud::HudBatch", value = "&mut *batch" },
+  { name = "corners", ty = "&mut horizon_client::extras_hud::Corners", value = "$local_mut:corners:0" },
+]
+
+[[native.mixin]]
+id = "key"
+kind = "HEAD"
+target = "horizon_client::game::native_hooks::input_key::Game<'_>::native_input_key"
+helper = "src/hooks/key.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "key", ty = "&str", value = "key" },
+  { name = "action", ty = "mod_api::KeyAction", value = "action" },
+]
+
+[[native.mixin]]
+id = "wheel"
+kind = "HEAD"
+target = "horizon_client::game::native_hooks::base::Game<'_>::native_mouse_scrolling"
+helper = "src/hooks/wheel.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "&*self" },
+  { name = "accumulated", ty = "[i32; 2]", value = "accumulated" },
+  { name = "canceled", ty = "&mut bool", value = "&mut *canceled" },
+]
+
+# NameChanger: every chat line passes here.
+[[native.mixin]]
+id = "chat-name"
+kind = "HEAD"
+target = "horizon_client_render::chat::Chat::push_message"
+helper = "src/hooks/chat_name.rs"
+bindings = [
+  { name = "message", ty = "&mut Message", value = "&mut message" },
+]
+
+[[native.mixin]]
+id = "mouse"
+kind = "HEAD"
+target = "horizon_client::game::extras::Game<'_>::extras_mouse"
+helper = "src/hooks/mouse.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "button", ty = "MouseButton", value = "button" },
+  { name = "pressed", ty = "bool", value = "pressed" },
+]
+
+[[native.mixin]]
+id = "tick-end"
+kind = "BEFORE_CALL"
+target = "horizon_client::game::remote::tick::Game<'_>::tick_remote_body"
+selector = "self.tick_remote_particle_engine"
+require = 1
+ordinal = 0
+helper = "src/hooks/tick_end.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+]
+
+[[native.mixin]]
+id = "mod-keys"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::native_key_mappings::Game<'_>::mod_mappings_input"
+helper = "src/hooks/mod_keys.rs"
+bindings = [
+  { name = "action", ty = "horizon_client::keymapping::KeyAction", value = "action" },
+]
+
+[[native.mixin]]
+id = "key-press"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::play_keys::Game<'_>::dispatch_key_press"
+helper = "src/hooks/key_press.rs"
+bindings = [
+  { name = "key", ty = "winit::keyboard::KeyCode", value = "key" },
+]
+
+[[native.mixin]]
+id = "fov"
+kind = "HEAD"
+target = "horizon_client::game::native_hooks::compute_fov_modifier::Game<'_>::native_compute_fov_modifier"
+helper = "src/hooks/fov.rs"
+bindings = [
+  { name = "modifier", ty = "&mut f32", value = "&mut *modifier" },
+]

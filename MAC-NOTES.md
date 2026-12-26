@@ -141,3 +141,148 @@ Tested offscreen on 9f42064: Baritone mined with Freecam on (camera still, body 
 didn't move while W and Space were held); KillAura turned the body toward a zombie while the
 camera's picture stayed the same; Fullbright lit a sealed cave at midnight; the HUD lines sat
 above the hotbar on a 640-wide window. Not tested on a real server or with a real keyboard.
+
+## Builder, ore picker, flying #goto (unreleased, after v1.1)
+
+- **Build a schematic:** `#build <name> [x y z]` (also `#litematica`, `#schematic`, `#schem`) builds a
+  `.litematic`, structure `.nbt` or Sponge `.schem` file from `<game dir>/schematics/`. Drop a file on
+  the game window and it is copied there. `#schematics` lists them. Blocks are placed layer by layer
+  with the item taken from the hotbar, the inventory, or created in creative (`BuildCreativeItems`).
+  `BuildClear` clears the spot first, `BuildStrict` requires exact states, `BuildRender` draws the
+  outline. Blocks that need aiming (furnaces, doors, hoppers, slabs) are aimed one tick and clicked
+  the next. Progress goes to `baritone-debug.log`.
+- **Ore picker:** `.xray` (or `.ores`) opens a GUI to choose the ores. Click a block to add or remove
+  it; "All ores", "Valuables" and "Clear" are presets; search filters the list. The same picker opens
+  for BlockESP, Baritone's Throwaway list and StashFinder's Blocks.
+- **Flying #goto:** `#goto` flies with ElytraFly (elytra worn or gliding) and BoatFly (riding a boat).
+  It climbs over obstacles, slides sideways under a roof, slows down near the goal and stops with
+  "Reached x z (flew)".
+
+Tested offscreen on native-9f42064-1eb661bdd194: the picker opens and a click on coal ore toggles it
+(14 chosen → 15). ElytraFly `#goto` 120 blocks away ended 0.7 blocks from the goal ("Reached 128 50
+(flew)"). BoatFly `#goto` back ended about 0.7 blocks from the goal ("Reached 8 10 (flew)"). The test
+house built in survival with every block state correct. A creative build before the retry fix
+placed 244 of 245 blocks; that run was not repeated. Not tested: a real server, a real keyboard, or
+flights under dense tree canopy.
+
+## CorzClient 2.0.3 compatibility (unreleased)
+
+The three CorzClient sections and the GUI one describe the state before the port to 26.4.1 at the end
+of this file. Since then the modules and settings with no code behind them are hidden, and SafeAnchor
+is left out; `src/corz_live.rs` lists what works. The generator scripts they name are not in this repo.
+
+Asteroid now accepts CorzClient's module names and settings. A generated compatibility layer
+(`asteroid-client/mixins/asteroid_client/corz.rs`, regenerate with `tools/gen_corz.py`) adds:
+
+- **299 aliases** covering all 149 CorzClient modules (snake_case ids and display names). A name
+  typed into `.toggle`, `.set`, `.bind`, `.settings`, `.modules` or `config.txt` resolves to the
+  Asteroid module that implements it — e.g. `.toggle aim_assist` toggles `AimAssist`,
+  `.set auto_xp ...` reaches `EXPThrower`, `.toggle crystal_pvp_bot` reaches `CrystalAura`.
+- **45 new settings-only modules** for CorzClient features with no native equivalent
+  (server-economy bots, cosmetics, audio/asset packs, etc.). Their settings are visible in the
+  ClickGUI and persist in `config.txt`, but they do not act: Horizon cannot drive another
+  server's `/ah`, `/sell`, `/rtp` GUIs or load Java assets.
+- **`.corz`** prints the compatibility report.
+
+What is actually implemented comes from the existing Asteroid modules: 38 exact matches and 69
+approximate ones. The 42 features
+with no portable equivalent are represented by their settings so configs import cleanly.
+CorzClient itself has no client-side chat commands, so Asteroid keeps its own `.` / `#` commands.
+
+Build: `native-9f42064-cecf3618bdd3`. Tested offscreen on 9f42064: `.corz` reported 299 aliases /
+45 modules; `.toggle aim_assist` turned `AimAssist` on; `.set aim_assist Range 8` changed the real
+AimAssist setting; `.toggle AutoAuctionFlipper` turned on a new settings-only module.
+
+## Full CorzClient feature set, native behaviours (unreleased)
+
+The port now covers all 149 CorzClient 2.0.3 features with their exact names, setting names,
+types and defaults (`tools/gen_corz.py`, `asteroid-client/mixins/asteroid_client/corz.rs`).
+298 aliases map Corz names to the Asteroid module that implements them; matched modules are
+augmented with the original settings, so `.settings aim_assist` shows CorzClient's `Mode`,
+`Targets`, `Require Mouse Down`, etc. alongside Asteroid's own.
+
+New native behaviours (not stubs): `AutoPot`, `AutoAggroPearl`, `PerfectWindCharge`
+(real ballistic aiming and throwing), `AtmosphericParticles`, `FireFly`, `Particles`,
+`JumpCircles` (real `ParticleEngine` emissions plus projected HUD markers), `CustomCrosshair`,
+`HeatColor`, `FakeStats`, `License` (HUD drawing), `SafeAnchor`, `SwordInspect`, `FakePlayer`
+(client-side indicators). At that point 121 features had
+behaviour; 28 were settings-only because they need another server's GUIs, Java assets,
+network services or packet mutation that Horizon does not expose.
+
+Build: `native-9f42064-39ba16350b23`. Offscreen test enabled all 14 new modules together for
+several seconds with movement and mouse look: no errors, no crash, all toggles confirmed.
+
+## CorzClient GUI clone (unreleased)
+
+- **ClickGUI:** `Theme > Gui Style` now has `Corz` (alongside `Asteroid`). Corz style uses the
+  344 px panel, a 2 px accent border and a collapsible sidebar (`«` / `»` button, persisted as
+  `gui_collapsed` in config.txt). Search sits below the heading so it doesn't overlap the title.
+- **HUD cards** (`corz_gui.rs`, the portable part of ShowHUD): Server Info (address, dimension,
+  XYZ, FPS, speed, BPS), Keybinds Card, Potions, Resources and a Status card for Flight /
+  ElytraFly / BoatFly / Baritone. Corz visual language: 220 px cards, ~0.22 alpha backdrop,
+  2.5 px accent stroke, chamfered corners, stock font. All gates are real settings on `HUD`.
+- **Multi-word settings:** `.set` now matches the longest known setting name, so CorzClient
+  names with spaces work: `.set Theme Gui Style Corz`, `.set HUD Server Info true`,
+  `.set HUD Keybinds Card all`.
+
+Build: `native-9f42064-bc1ec2f9c1a0`. Screenshots offscreen (muted, isolated home) confirmed the
+narrow pink-accent ClickGUI and the stacked HUD cards. No errors in the game log.
+
+## GUI fidelity + click fix (unreleased)
+
+- The Asteroid-style ClickGUI now follows the reference layout: wide sidebar with category
+  icons and the labels Combat / Movement / DonutSMP / Visuals / Misc / Network / Bots,
+  General pages Settings / Configs / Theme / Socials, a player footer with an online dot,
+  a top bar with the Asteroid logo, time and a search box, and a two-column module grid with
+  info markers, red risk diamonds, keybinds, toggles and orange separators.
+- Branding is Asteroid Client throughout; `.asteroid` (and `.corz`) print the feature report.
+- **Clicks work:** mouse presses arrive through Horizon's `play_mouse` hook, not the key hook;
+  the hook now forwards them to the GUI dispatcher. Verified offscreen: clicking a module's
+  toggle toggles it (`KillAura ON` / `OFF`).
+- The supplied logo has a transparent background already; `tools/make_logo.py` packs it into a
+  24x24 ARGB array (`logo.rs`) drawn in the GUI. No image asset is loaded at runtime.
+- Build: `native-9f42064-b1378e6b3ddf`. Verified visually with an offscreen screenshot.
+
+## Port to Horizon 26.4.1 nightly ee172b7 (December 2026, v1.2)
+
+The mod is now a flat mod folder: `horizon-mod.toml`, `Cargo.toml`, `src/lib.rs`, with the modules as
+`[[native.module]]` rows and the one-function hooks in `src/hooks/` as `[[native.mixin]]` rows. The
+older `mixins/asteroid_client/` layout is gone, so paths in the sections above are the old ones.
+It needs a launcher that reads this format; launcher 0.2.108 is too old to build it.
+
+Checked in game, offscreen, single player, on `native-ee172b7-9b2baa634bd7`: ClickGUI, combat, world,
+movement, BoatFly, Freecam, `#goto`, `#mine`, `#build`, chat and BaseFinder suites. The server round
+is in the next section.
+
+- BoatFly holds its floor: it cancels gravity and aims at the seat height, never under `Floor`.
+- `#build`: the search measured reach from the middle of a cell and the builder from the player, so it
+  could wait for ever between the two. A missing item no longer stops the rest; it says what is
+  missing and the command that finishes the build.
+- `#goto` over open ground: "cave" cost now needs a roof (sky light under 8), a goal past the loaded
+  chunks ends the search at their edge, and the search runs in 2.5 ms slices per tick and frame. The
+  same route: 584,192 cells in 1511 ms before, 67,248 in 103 ms after.
+- Freecam: the body's sprinting no longer changes the camera's field of view.
+- ClickGUI: text with no alpha is drawn opaque; keys don't open screens behind the panel.
+- Armour is menu slots 560 to 563 now (was 500 to 503): `core::ARMOR_SLOT`.
+- `.say`, Spam and Announcer work in single player. BaseFinder forgets its finds on leaving a world.
+- CorzClient modules and settings with no code behind them are hidden. `tools/check_settings.py` finds
+  them and writes `src/corz_live.rs` (`--write`). `corz.rs` has been edited by hand since
+  `tools/gen_corz.py` made it: running that again would undo the edits.
+
+### On a server (`native-ee172b7-8bc9dbd93baf`)
+
+Checked against a plain Horizon dedicated server (no mod) on 127.0.0.1, with vanilla's default rules.
+**Not tested:** servers run by others, Paper or Spigot, anticheat plugins, or real network delay.
+
+- `g.remote.is_some()` does not mean "on a server": single player goes over a connection too, to the
+  game's own server. Use `core::on_server`. `g.remote` is right for "does this go over a connection".
+- The server kicks whoever goes 80 ticks without sinking more than 0.03125 in a move (a boat: 160).
+  BoatFly had nothing against it, and Flight's step down was skipped while Space was held. Now Flight,
+  Jetpack, CreativeFlight and BoatFly step down 0.05 on two ticks of every 40 and take the height back;
+  servers only. BoatFly rests 0.1 above `Floor` there, so the step ends on the floor, not under it.
+- `Game::set_mode` changes only what the window shows. Creative and NoClip now change the mode in the
+  world's own server (`extra::set_own_mode`). On a server they say why they can't work and go off;
+  GodMode and NoHunger say that they do nothing there.
+- ChestSwap puts back the chestplate it took off, else the best one.
+- `#mine <block> <count>` picks up the last drop before it ends.
+- The ClickGUI's first click after joining from the title screen no longer goes missing.

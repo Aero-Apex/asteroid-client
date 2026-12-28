@@ -8,7 +8,7 @@ Combat, movement, render, world and HUD modules, a ClickGUI, and Baritone-style 
 
 ## Install
 
-You need a Horizon launcher newer than 0.2.108, and an instance set to **nightly-2026-12-24** (commit `ee172b7`).
+You need a Horizon launcher newer than 0.2.108, and an instance set to **nightly-2026-12-28** (commit `0ee5716`).
 The mod is made for exactly that build and does not work on others.
 
 1. In the launcher's **Mods** page choose **Add from GitHub** and paste `https://github.com/Aero-Apex/asteroid-client`.

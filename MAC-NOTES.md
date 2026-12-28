@@ -286,3 +286,19 @@ Checked against a plain Horizon dedicated server (no mod) on 127.0.0.1, with van
 - ChestSwap puts back the chestplate it took off, else the best one.
 - `#mine <block> <count>` picks up the last drop before it ends.
 - The ClickGUI's first click after joining from the title screen no longer goes missing.
+
+## Horizon nightly-2026-12-28, 0ee5716 (December 2026, unreleased)
+
+A mod with mixins runs on the one build it is pinned to: launcher 0.2.147 leaves v1.2 (pinned to
+ee172b7) out of a Dec 28 build without an error ("Checking 0 mods"). Moving the pin needed one source change,
+`remote_player_names` lending the names. All 35 mixins apply unchanged.
+
+- The chat with Baritone running: the game's tick throws away a chat box it finds beside another
+  screen, so showing it a playing screen left a chat that took no text and no Esc. v1.2 has this.
+  `spoof_begin` now sets the box aside and `spoof_end` puts it back.
+- After a screen closes the game ignores attacks until the button has been up for a tick. Nuker and
+  AutoMine hold it from then on, so typed in chat they did nothing: `core::attack_after_screen`.
+- `horizon-ctl chat` now opens the chat as a player does. That is what showed both.
+
+Checked with launcher 0.2.147, offscreen, in single player and on a plain Horizon server on this
+machine. The limits are those of the server round above.

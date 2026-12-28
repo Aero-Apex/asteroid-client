@@ -1906,29 +1906,35 @@ fn tunnel_tick(g: &mut Game<'_>, s: &mut State, rt: &mut Rt, dir: [i32; 2], mut 
 }
 
 thread_local! {
-    /// Set while the chat is open and Baritone drives: the screen was switched to
-    /// playing for the game's tick, and goes back to chat before the frame draws.
-    static CHAT_SPOOFED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    /// The chat box, kept here while the chat is open and Baritone drives: the screen reads as
+    /// playing for the game's tick, and goes back to chat before the frame draws. The game throws
+    /// away a chat box it finds beside another screen, so it must not see this one meanwhile.
+    static CHAT_ASIDE: RefCell<Option<horizon_client::chat::ChatScreen>> = const { RefCell::new(None) };
 }
 
 /// Start of the game's tick (the window's): with the chat open and Baritone
 /// running, the screen reads as playing for the tick, so mining, movement and
 /// the rest of the tick go on. The chat box stays open; it is drawn as before.
 pub fn spoof_begin(g: &mut Game<'_>) {
-    if !g.native_window() || CHAT_SPOOFED.with(|c| c.get()) {
+    if !g.native_window() || g.screen != Screen::Chat || !running() {
         return;
     }
-    if g.screen == Screen::Chat && running() {
-        CHAT_SPOOFED.with(|c| c.set(true));
+    if let Some(chat) = g.ui.chat_screen.take() {
+        CHAT_ASIDE.with(|c| *c.borrow_mut() = Some(chat));
         g.screen = Screen::Playing;
     }
 }
 
-/// Before the frame is drawn: the chat screen comes back, unless the game
-/// changed the screen during the tick (then that stays).
+/// Before the frame is drawn: the chat comes back. When the game opened another screen during
+/// the tick, that one stays, and the game puts the typed text away as it does itself.
 pub fn spoof_end(g: &mut Game<'_>) {
-    if CHAT_SPOOFED.with(|c| c.replace(false)) && g.screen == Screen::Playing {
-        g.screen = Screen::Chat;
+    if let Some(chat) = CHAT_ASIDE.with(|c| c.borrow_mut().take())
+        && g.ui.chat_screen.is_none()
+    {
+        g.ui.chat_screen = Some(chat);
+        if g.screen == Screen::Playing {
+            g.screen = Screen::Chat;
+        }
     }
 }
 

@@ -1,6 +1,6 @@
 id = "asteroid_client"
 name = "Asteroid Client"
-version = "2.4.0"
+version = "2.4.1"
 description = "Unofficial client mod for Horizon: combat, movement, render, world and HUD modules, a ClickGUI and pathing. Modelled on Meteor Client and Baritone, uses none of their code. Not endorsed by them or by Horizon."
 authors = ["asteroid"]
 api = "0.2"
@@ -11,7 +11,7 @@ capabilities = ["registries"]
 # newer one means changing these three lines and rebuilding (see MAC-NOTES.md).
 [native]
 game = "26.4.1"
-horizon = "ee172b7b26ebc080a62d0914363e5e3c4de68c84"
+horizon = "0ee5716f88bfaa425dfff7755b64244b5e99f17d"
 mixins = "4b21053b491513f3991272cca1898e39889de06c"
 
 [[native.module]]

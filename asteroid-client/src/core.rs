@@ -21,7 +21,7 @@ use std::{
 
 pub const ID: &str = "asteroid_client";
 pub const NAME: &str = "Asteroid Client";
-pub const VERSION: &str = "2.4.0";
+pub const VERSION: &str = "2.4.1";
 pub const DESCRIPTION: &str = "An unofficial client mod for Horizon: combat, movement, render, world and HUD modules, and pathing. Right Shift opens the ClickGUI; .help and #help in chat list the commands. Credits: its modules are modelled on Meteor Client by MineGame159 and the Meteor Development contributors, and its pathing on Baritone by leijurv and the cabaletta contributors. It is written from scratch in Rust, uses none of their code, and is not made or endorsed by them or by Horizon.";
 /// The ClickGUI's key: its name in Options > Mods, and its default.
 pub const GUI_KEY: &str = "key.keyboard.right.shift";
@@ -1868,7 +1868,7 @@ pub struct Target {
 }
 
 pub fn player_names(g: &Game<'_>) -> HashMap<u32, String> {
-    g.remote_player_names().into_iter().collect()
+    g.remote_player_names().into_iter().map(|(id, name)| (id, name.to_string())).collect()
 }
 
 /// The living entities around the player, nearest first.
@@ -2159,14 +2159,28 @@ pub fn click(g: &mut Game<'_>, right: bool) {
     if g.sleeping.is_some() {
         return;
     }
+    if !right {
+        attack_after_screen(g);
+    }
     // The mapping's click alone: whether the player holds the button is left as it is.
     g.mouse_mapping_click(mouse_button(right));
 }
 fn mouse_button(right: bool) -> winit::event::MouseButton {
     if right { winit::event::MouseButton::Right } else { winit::event::MouseButton::Left }
 }
+/// Once a screen closes (the chat a `.t Nuker` was typed in), the game ignores attacks until it
+/// has seen the button up, and a module that holds it from then on never lets it up.
+fn attack_after_screen(g: &mut Game<'_>) {
+    // The short wait after a swing at the air, 10 ticks at most, stays.
+    if g.clicks.miss_time > 10 {
+        g.clicks.miss_time = 0;
+    }
+}
 /// Holds or releases a mouse button.
 pub fn hold(g: &mut Game<'_>, right: bool, down: bool) {
+    if down && !right {
+        attack_after_screen(g);
+    }
     let held = if right { g.right } else { g.left };
     if held == down || g.sleeping.is_some() {
         return;

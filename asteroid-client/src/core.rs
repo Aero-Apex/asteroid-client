@@ -21,7 +21,7 @@ use std::{
 
 pub const ID: &str = "asteroid_client";
 pub const NAME: &str = "Asteroid Client";
-pub const VERSION: &str = "2.4.1";
+pub const VERSION: &str = "2.4.2";
 pub const DESCRIPTION: &str = "An unofficial client mod for Horizon: combat, movement, render, world and HUD modules, and pathing. Right Shift opens the ClickGUI; .help and #help in chat list the commands. Credits: its modules are modelled on Meteor Client by MineGame159 and the Meteor Development contributors, and its pathing on Baritone by leijurv and the cabaletta contributors. It is written from scratch in Rust, uses none of their code, and is not made or endorsed by them or by Horizon.";
 /// The ClickGUI's key: its name in Options > Mods, and its default.
 pub const GUI_KEY: &str = "key.keyboard.right.shift";

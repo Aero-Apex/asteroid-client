@@ -11,15 +11,15 @@ pub mod names;
 pub mod overlay;
 
 use mod_api::{
-    EntityInvulnerabilityCheckEvent, Flow, FoodLevelChangedEvent, Hooks, LevelSide, LivingFallEvent,
-    LoopContext, PlayerStaysOnGroundSurfaceEvent, ServerHost,
+    ClientHost, EntityInvulnerabilityCheckEvent, EntityOutlineEvent, Flow, FoodLevelChangedEvent, Hooks,
+    LevelSide, LivingFallEvent, LoopContext, PlayerStaysOnGroundSurfaceEvent, ServerHost,
 };
 
 #[derive(Default)]
 struct Asteroid;
 
-/// A single player's world runs in this same process, on its own thread: these three change what
-/// that server does to this player, and to no one else in the world.
+/// A single player's world runs in this same process, on its own thread: all but the outline one
+/// change what that server does to this player, and to no one else in the world.
 #[mod_api::horizon_mod]
 impl Hooks for Asteroid {
     /// GodMode.
@@ -52,4 +52,7 @@ impl Hooks for Asteroid {
         }
         Flow::Continue
     }
+    /// Empty on purpose: the game asks for the outline of boats, minecarts and the player's own
+    /// skinned body only while some mod listens here. The colour comes from `hooks/entity_outline.rs`.
+    fn entity_outline(&self, _: &dyn ClientHost, _: &mut EntityOutlineEvent<'_>) {}
 }

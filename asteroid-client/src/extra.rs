@@ -285,7 +285,13 @@ pub fn outline_color(kind: &str) -> Option<u32> {
             | "potion" | "splash_potion" | "lingering_potion" | "fireball" | "small_fireball"
             | "firework_rocket" | "wither_skull" | "tnt" | "falling_block" | "area_effect_cloud"
             | "marker" | "interaction" | "text_display" | "item_display" | "block_display"
-    );
+            | "painting" | "item_frame" | "glow_item_frame" | "cushion" | "end_crystal" | "evoker_fangs"
+            | "fishing_bobber" | "eye_of_ender" | "experience_bottle" | "leash_knot" | "llama_spit"
+            | "shulker_bullet" | "dragon_fireball" | "wind_charge" | "breeze_wind_charge"
+            | "ominous_item_spawner" | "lightning_bolt"
+    ) || k.ends_with("_boat")
+        || k.ends_with("_raft")
+        || k.ends_with("minecart");
     core::with(|s| {
         if player && s.on("PlayerEsp") {
             Some(0xFF_55FF55)

@@ -287,7 +287,7 @@ Checked against a plain Horizon dedicated server (no mod) on 127.0.0.1, with van
 - `#mine <block> <count>` picks up the last drop before it ends.
 - The ClickGUI's first click after joining from the title screen no longer goes missing.
 
-## Horizon nightly-2026-12-28, 0ee5716 (December 2026, unreleased)
+## Horizon nightly-2026-12-28, 0ee5716 (v1.2.1, December 2026)
 
 A mod with mixins runs on the one build it is pinned to: launcher 0.2.147 leaves v1.2 (pinned to
 ee172b7) out of a Dec 28 build without an error ("Checking 0 mods"). Moving the pin needed one source change,
@@ -302,3 +302,14 @@ ee172b7) out of a Dec 28 build without an error ("Checking 0 mods"). Moving the 
 
 Checked with launcher 0.2.147, offscreen, in single player and on a plain Horizon server on this
 machine. The limits are those of the server round above.
+
+## Horizon nightly-2026-12-29, fbf1ec3 (December 2026)
+
+v1.2.1 (pinned to 0ee5716) is left out of this build. Moving the pin needed no source change to compile,
+and all 35 mixins apply. There are two builds named nightly-2026-12-28: 0ee5716 and the later a397cae.
+
+- The game now asks for an outline for boats, minecarts, paintings, item frames and other things that are not
+  alive. TrueSight shows them, as it says it does; MobEsp outlined them as mobs, so
+  `extra::outline_color` lists what is not a mob.
+- It has a faster way to draw the player's own body in third person, used only while no mod listens
+  for outlines. `lib.rs` listens, so that way is never taken. Not seen in a test: it needs a signed-in skin.
